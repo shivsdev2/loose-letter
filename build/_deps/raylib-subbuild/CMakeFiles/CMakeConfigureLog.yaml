@@ -1,0 +1,67 @@
+
+---
+events:
+  -
+    kind: "find-v1"
+    backtrace:
+      - "/opt/cmake/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake:12 (find_program)"
+      - "CMakeLists.txt:16 (project)"
+    mode: "program"
+    variable: "CMAKE_UNAME"
+    description: "Path to a program."
+    settings:
+      SearchFramework: "NEVER"
+      SearchAppBundle: "NEVER"
+      CMAKE_FIND_USE_CMAKE_PATH: true
+      CMAKE_FIND_USE_CMAKE_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH: true
+      CMAKE_FIND_USE_CMAKE_SYSTEM_PATH: true
+      CMAKE_FIND_USE_INSTALL_PREFIX: true
+    names:
+      - "uname"
+    candidate_directories:
+      - "/home/shivank/.local/bin/"
+      - "/opt/cmake/bin/"
+      - "/home/shivank/.nix-profile/bin/"
+      - "/nix/var/nix/profiles/default/bin/"
+      - "/usr/lib64/ccache/"
+      - "/usr/local/bin/"
+      - "/usr/bin/"
+      - "/var/lib/snapd/snap/bin/"
+      - "/home/shivank/.config/Code/User/globalStorage/github.copilot-chat/debugCommand/"
+      - "/usr/share/code/bin/copilot-shim/"
+      - "/bin/"
+    searched_directories:
+      - "/home/shivank/.local/bin/uname"
+      - "/opt/cmake/bin/uname"
+      - "/home/shivank/.nix-profile/bin/uname"
+      - "/nix/var/nix/profiles/default/bin/uname"
+      - "/usr/lib64/ccache/uname"
+      - "/usr/local/bin/uname"
+    found: "/usr/bin/uname"
+    search_context:
+      ENV{PATH}:
+        - "/home/shivank/.local/bin"
+        - "/opt/cmake/bin"
+        - "/home/shivank/.local/bin"
+        - "/opt/cmake/bin"
+        - "/home/shivank/.nix-profile/bin"
+        - "/nix/var/nix/profiles/default/bin"
+        - "/opt/cmake/bin"
+        - "/usr/lib64/ccache"
+        - "/usr/local/bin"
+        - "/usr/bin"
+        - "/var/lib/snapd/snap/bin"
+        - "/home/shivank/.local/bin"
+        - "/home/shivank/.local/bin"
+        - "/home/shivank/.config/Code/User/globalStorage/github.copilot-chat/debugCommand"
+        - "/usr/share/code/bin/copilot-shim"
+        - "/home/shivank/.local/bin"
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/opt/cmake/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake:220 (message)"
+      - "CMakeLists.txt:16 (project)"
+    message: |
+      The system is: Linux - 7.3.4-300.fc45.x86_64 - x86_64
+...
