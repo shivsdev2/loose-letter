@@ -185,6 +185,48 @@ void clearWords(b2WorldId world, vector<Word>& words)
     words.clear();
 }
 
+void applyPhysicsToAllText(Editor& editor, b2WorldId world, vector<Word>& words, Font font)
+{
+    vector<string> lines;
+    string current;
+    for (char c : editor.text)
+    {
+        if (c == '\n')
+        {
+            lines.push_back(current);
+            current.clear();
+        }
+        else current += c;
+    }
+    lines.push_back(current);
+
+    for (int i = 0; i < (int)lines.size(); i++)
+    {
+        string line = lines[i];
+        int pos = 0;
+        while (pos < (int)line.size())
+        {
+            while (pos < (int)line.size() && (line[pos] == ' ' || line[pos] == '\t')) pos++;
+            if (pos >= (int)line.size()) break;
+            int start = pos;
+            while (pos < (int)line.size() && line[pos] != ' ' && line[pos] != '\t') pos++;
+            string word = line.substr(start, pos - start);
+            if (!word.empty())
+            {
+                int lineStart = editor.lineStart(0);
+                for (int li = 0; li < i; li++) lineStart += lines[li].size() + 1;
+                lineStart += start;
+                string before = line.substr(0, start);
+                float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
+                float y = PAD + 40.0f - editor.scroll + i * editor.lineHeight();
+                dropWord(word, x, y, font, editor, world, words);
+            }
+        }
+    }
+    editor.text.clear();
+    editor.cursor = 0;
+}
+
 int countWords(Editor& editor, vector<Word>& words)
 {
     int count = 0;
@@ -231,7 +273,7 @@ void moveVertical(Editor& editor, bool down)
 }
 
 void handleEditor(Editor& editor, Search& search, Font font,
-                  b2WorldId world, vector<Word>& words)
+                  b2WorldId world, vector<Word>& words, bool physicsEnabled)
 {
     bool ctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 
@@ -275,14 +317,62 @@ void handleEditor(Editor& editor, Search& search, Font font,
         editor.cursor++;
     }
 
-    if (IsKeyPressed(KEY_BACKSPACE) && editor.cursor > 0)
+    // Continuous delete with acceleration
+    static float backspaceHoldTime = 0.0f;
+    static float deleteHoldTime = 0.0f;
+    float dt = GetFrameTime();
+
+    bool backspaceDown = IsKeyDown(KEY_BACKSPACE);
+    bool deleteDown = IsKeyDown(KEY_DELETE);
+
+    if (backspaceDown && editor.cursor > 0)
     {
-        editor.text.erase(editor.cursor - 1, 1);
-        editor.cursor--;
+        backspaceHoldTime += dt;
+        float initialDelay = 0.4f;
+        float repeatRate = ctrl ? 0.02f : 0.05f; // Faster with Ctrl
+        float minRate = ctrl ? 0.005f : 0.015f;
+
+        if (backspaceHoldTime >= initialDelay)
+        {
+            float acceleratedRate = max(minRate, repeatRate * powf(0.85f, (backspaceHoldTime - initialDelay) * 10.0f));
+            static float backspaceAccumulator = 0.0f;
+            backspaceAccumulator += dt;
+            while (backspaceAccumulator >= acceleratedRate && editor.cursor > 0)
+            {
+                editor.text.erase(editor.cursor - 1, 1);
+                editor.cursor--;
+                backspaceAccumulator -= acceleratedRate;
+            }
+        }
+    }
+    else
+    {
+        backspaceHoldTime = 0.0f;
     }
 
-    if (IsKeyPressed(KEY_DELETE) && editor.cursor < (int)editor.text.size())
-        editor.text.erase(editor.cursor, 1);
+    if (deleteDown && editor.cursor < (int)editor.text.size())
+    {
+        deleteHoldTime += dt;
+        float initialDelay = 0.4f;
+        float repeatRate = ctrl ? 0.02f : 0.05f; // Faster with Ctrl
+        float minRate = ctrl ? 0.005f : 0.015f;
+
+        if (deleteHoldTime >= initialDelay)
+        {
+            float acceleratedRate = max(minRate, repeatRate * powf(0.85f, (deleteHoldTime - initialDelay) * 10.0f));
+            static float deleteAccumulator = 0.0f;
+            deleteAccumulator += dt;
+            while (deleteAccumulator >= acceleratedRate && editor.cursor < (int)editor.text.size())
+            {
+                editor.text.erase(editor.cursor, 1);
+                deleteAccumulator -= acceleratedRate;
+            }
+        }
+    }
+    else
+    {
+        deleteHoldTime = 0.0f;
+    }
 
     if (IsKeyPressed(KEY_LEFT) && editor.cursor > 0) editor.cursor--;
     if (IsKeyPressed(KEY_RIGHT) && editor.cursor < (int)editor.text.size()) editor.cursor++;
@@ -291,29 +381,32 @@ void handleEditor(Editor& editor, Search& search, Font font,
 
     if (IsKeyPressed(KEY_SPACE))
     {
-        int end = editor.cursor - 1;
-        while (end >= 0 && (editor.text[end] == ' ' || editor.text[end] == '\t'))
-            end--;
-
-        if (end >= 0 && editor.text[end] != '\n')
+        if (physicsEnabled)
         {
-            int start = end;
-            while (start >= 0 && editor.text[start] != ' ' &&
-                   editor.text[start] != '\n' && editor.text[start] != '\t')
-                start--;
-            start++;
+            int end = editor.cursor - 1;
+            while (end >= 0 && (editor.text[end] == ' ' || editor.text[end] == '\t'))
+                end--;
 
-            string word = editor.text.substr(start, end - start + 1);
-            int lineStart = editor.lineStart(start);
-            string before = editor.text.substr(lineStart, start - lineStart);
+            if (end >= 0 && editor.text[end] != '\n')
+            {
+                int start = end;
+                while (start >= 0 && editor.text[start] != ' ' &&
+                       editor.text[start] != '\n' && editor.text[start] != '\t')
+                    start--;
+                start++;
 
-            float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
-            float y = PAD + 40.0f - editor.scroll + editor.lineOf(start) * editor.lineHeight();
+                string word = editor.text.substr(start, end - start + 1);
+                int lineStart = editor.lineStart(start);
+                string before = editor.text.substr(lineStart, start - lineStart);
 
-            dropWord(word, x, y, font, editor, world, words);
+                float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
+                float y = PAD + 40.0f - editor.scroll + editor.lineOf(start) * editor.lineHeight();
 
-            editor.text.erase(start, end - start + 1);
-            editor.cursor = start;
+                dropWord(word, x, y, font, editor, world, words);
+
+                editor.text.erase(start, end - start + 1);
+                editor.cursor = start;
+            }
         }
 
         editor.text.insert(editor.cursor, " ");
@@ -424,11 +517,13 @@ void drawEditor(Editor& editor, Search& search, Font font, int screenHeight)
 
     float top = PAD + 40.0f - editor.scroll;
     if (search.open) top += 40.0f;
+    float bottomLimit = screenHeight - 30.0f;
 
     for (int i = 0; i < (int)lines.size(); i++)
     {
         float y = top + i * editor.lineHeight();
         if (y + editor.fontSize < 0 || y > screenHeight) continue;
+        if (y + editor.fontSize > bottomLimit + 1.0f) continue;
 
         if (!search.query.empty())
         {
@@ -450,13 +545,15 @@ void drawEditor(Editor& editor, Search& search, Font font, int screenHeight)
                        Color{220, 222, 230, 255});
     }
 
-    if (!search.open && (int)(GetTime() * 2) % 2 == 0)
+    bool cursorVisible = !search.open ? ((int)(GetTime() * 2) % 2 == 0) : true;
+    if (cursorVisible)
     {
         int start = editor.lineStart(editor.cursor);
         string before = editor.text.substr(start, editor.cursor - start);
         float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1).x;
         float y = top + editor.lineOf(editor.cursor) * editor.lineHeight();
-        DrawLineEx({x, y}, {x, y + editor.fontSize}, 2, RAYWHITE);
+        if (y + editor.fontSize <= bottomLimit + 1.0f && y >= -editor.fontSize)
+            DrawLineEx({x, y}, {x, y + editor.fontSize}, 2, RAYWHITE);
     }
 }
 
@@ -520,6 +617,7 @@ int main()
     createWalls(world, ground, leftWall, rightWall, WIDTH, HEIGHT);
 
     vector<Word> words;
+    bool physicsEnabled = true;
 
     while (!WindowShouldClose())
     {
@@ -550,7 +648,7 @@ int main()
                 if (changed) b2World_SetGravity(world, {gravityX, gravityY});
             }
 
-            handleEditor(editor, search, font, world, words);
+            handleEditor(editor, search, font, world, words, physicsEnabled);
         }
 
         float buttonWidth = 90;
@@ -561,6 +659,19 @@ int main()
         Vector2 mouse = GetMousePosition();
         bool overButton = mouse.x > buttonX && mouse.x < buttonX + buttonWidth &&
                           mouse.y > buttonY && mouse.y < buttonY + buttonHeight;
+
+        if (ctrl && IsKeyPressed(KEY_F))
+        {
+            search.open = !search.open;
+            if (!search.open)
+            {
+                search.query.clear();
+                search.matches.clear();
+                search.wordMatches.clear();
+                search.cursor = 0;
+                search.cycle = -1;
+            }
+        }
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && overButton)
         {
@@ -575,10 +686,44 @@ int main()
             }
         }
 
+        // Physics toggle button
+        float physButtonWidth = 90;
+        float physButtonHeight = 30;
+        float physButtonX = buttonX - physButtonWidth - 10;
+        float physButtonY = 20;
+        bool overPhysButton = mouse.x > physButtonX && mouse.x < physButtonX + physButtonWidth &&
+                              mouse.y > physButtonY && mouse.y < physButtonY + physButtonHeight;
+
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && overPhysButton)
+        {
+            physicsEnabled = !physicsEnabled;
+            if (physicsEnabled)
+            {
+                applyPhysicsToAllText(editor, world, words, font);
+            }
+        }
+
+        // Ctrl+P shortcut for physics toggle
+        if (ctrl && IsKeyPressed(KEY_P))
+        {
+            physicsEnabled = !physicsEnabled;
+            if (physicsEnabled)
+            {
+                applyPhysicsToAllText(editor, world, words, font);
+            }
+        }
+
         editor.scroll -= GetMouseWheelMove() * 35;
         if (editor.scroll < 0) editor.scroll = 0;
 
-        b2World_Step(world, dt, 4);
+        int lineCount = (int)count(editor.text.begin(), editor.text.end(), '\n') + 1;
+        float contentHeight = lineCount * editor.lineHeight();
+        float topPad = PAD + (search.open ? 80.0f : 40.0f);
+        float usableHeight = GetScreenHeight() - 30 - topPad;
+        float maxScroll = max(0.0f, contentHeight - usableHeight);
+        if (editor.scroll > maxScroll) editor.scroll = maxScroll;
+        
+        if (physicsEnabled) b2World_Step(world, dt, 4);
 
         BeginDrawing();
         ClearBackground(Color{19, 20, 24, 255});
@@ -597,6 +742,16 @@ int main()
         DrawTextEx(font, "SEARCH",
                    {buttonX + buttonWidth / 2 - buttonText.x / 2,
                     buttonY + buttonHeight / 2 - buttonText.y / 2},
+                   14, 1, RAYWHITE);
+
+        // Physics toggle button
+        Color physButtonColor = physicsEnabled ? Color{60, 150, 90, 255} : Color{150, 60, 60, 255};
+        if (overPhysButton) physButtonColor = physicsEnabled ? Color{80, 180, 110, 255} : Color{180, 80, 80, 255};
+        DrawRectangleRounded({physButtonX, physButtonY, physButtonWidth, physButtonHeight}, 0.3f, 8, physButtonColor);
+        Vector2 physButtonText = MeasureTextEx(font, physicsEnabled ? "PHYS ON" : "PHYS OFF", 14, 1);
+        DrawTextEx(font, physicsEnabled ? "PHYS ON" : "PHYS OFF",
+                   {physButtonX + physButtonWidth / 2 - physButtonText.x / 2,
+                    physButtonY + physButtonHeight / 2 - physButtonText.y / 2},
                    14, 1, RAYWHITE);
 
         if (search.open) drawSearch(search, font, screenWidth);
