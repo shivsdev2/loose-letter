@@ -213,18 +213,52 @@ void applyPhysicsToAllText(Editor& editor, b2WorldId world, vector<Word>& words,
             string word = line.substr(start, pos - start);
             if (!word.empty())
             {
-                int lineStart = editor.lineStart(0);
-                for (int li = 0; li < i; li++) lineStart += lines[li].size() + 1;
-                lineStart += start;
                 string before = line.substr(0, start);
                 float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
-                float y = PAD + 40.0f - editor.scroll + i * editor.lineHeight();
+                float y = PAD + 40.0f + i * editor.lineHeight();
                 dropWord(word, x, y, font, editor, world, words);
             }
         }
     }
     editor.text.clear();
     editor.cursor = 0;
+    editor.scroll = 0.0f;
+}
+
+void convertPhysicsToText(Editor& editor, b2WorldId world, vector<Word>& words, Font font)
+{
+    if (words.empty()) return;
+
+    vector<pair<float, string>> wordPositions;
+    for (auto& word : words)
+    {
+        if (!b2Body_IsValid(word.body)) continue;
+        b2Vec2 pos = b2Body_GetPosition(word.body);
+        wordPositions.push_back({pos.y * SCALE, word.text});
+    }
+
+    sort(wordPositions.begin(), wordPositions.end(), 
+         [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    string result;
+    float lastY = -1000.0f;
+    for (auto& wp : wordPositions)
+    {
+        if (lastY >= 0 && wp.first - lastY > editor.fontSize * 1.0f)
+        {
+            result += "\n";
+        }
+        if (!result.empty() && result.back() != '\n')
+        {
+            result += " ";
+        }
+        result += wp.second;
+        lastY = wp.first;
+    }
+
+    clearWords(world, words);
+    editor.text = result;
+    editor.cursor = (int)editor.text.size();
 }
 
 int countWords(Editor& editor, vector<Word>& words)
@@ -320,6 +354,8 @@ void handleEditor(Editor& editor, Search& search, Font font,
     // Continuous delete with acceleration
     static float backspaceHoldTime = 0.0f;
     static float deleteHoldTime = 0.0f;
+    static float backspaceAccumulator = 0.0f;
+    static float deleteAccumulator = 0.0f;
     float dt = GetFrameTime();
 
     bool backspaceDown = IsKeyDown(KEY_BACKSPACE);
@@ -335,7 +371,6 @@ void handleEditor(Editor& editor, Search& search, Font font,
         if (backspaceHoldTime >= initialDelay)
         {
             float acceleratedRate = max(minRate, repeatRate * powf(0.85f, (backspaceHoldTime - initialDelay) * 10.0f));
-            static float backspaceAccumulator = 0.0f;
             backspaceAccumulator += dt;
             while (backspaceAccumulator >= acceleratedRate && editor.cursor > 0)
             {
@@ -348,6 +383,7 @@ void handleEditor(Editor& editor, Search& search, Font font,
     else
     {
         backspaceHoldTime = 0.0f;
+        backspaceAccumulator = 0.0f;
     }
 
     if (deleteDown && editor.cursor < (int)editor.text.size())
@@ -360,7 +396,6 @@ void handleEditor(Editor& editor, Search& search, Font font,
         if (deleteHoldTime >= initialDelay)
         {
             float acceleratedRate = max(minRate, repeatRate * powf(0.85f, (deleteHoldTime - initialDelay) * 10.0f));
-            static float deleteAccumulator = 0.0f;
             deleteAccumulator += dt;
             while (deleteAccumulator >= acceleratedRate && editor.cursor < (int)editor.text.size())
             {
@@ -372,6 +407,7 @@ void handleEditor(Editor& editor, Search& search, Font font,
     else
     {
         deleteHoldTime = 0.0f;
+        deleteAccumulator = 0.0f;
     }
 
     if (IsKeyPressed(KEY_LEFT) && editor.cursor > 0) editor.cursor--;
@@ -696,21 +732,31 @@ int main()
 
         if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && overPhysButton)
         {
-            physicsEnabled = !physicsEnabled;
-            if (physicsEnabled)
+            bool newState = !physicsEnabled;
+            if (newState)
             {
                 applyPhysicsToAllText(editor, world, words, font);
             }
+            else
+            {
+                convertPhysicsToText(editor, world, words, font);
+            }
+            physicsEnabled = newState;
         }
 
         // Ctrl+P shortcut for physics toggle
         if (ctrl && IsKeyPressed(KEY_P))
         {
-            physicsEnabled = !physicsEnabled;
-            if (physicsEnabled)
+            bool newState = !physicsEnabled;
+            if (newState)
             {
                 applyPhysicsToAllText(editor, world, words, font);
             }
+            else
+            {
+                convertPhysicsToText(editor, world, words, font);
+            }
+            physicsEnabled = newState;
         }
 
         editor.scroll -= GetMouseWheelMove() * 35;
