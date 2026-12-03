@@ -4,7 +4,7 @@
 # compile CXX with /usr/lib64/ccache/c++
 CXX_DEFINES = -DGRAPHICS_API_OPENGL_33 -DPLATFORM_DESKTOP
 
-CXX_INCLUDES = -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/raylib-src/src" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/raylib-src/src/external/glfw/include" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/box2d-src/src/../include" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/box2d-build/src"
+CXX_INCLUDES = -I"/home/shivank/Desktop/shivank_codes/loose letters/src" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/raylib-src/src" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/raylib-src/src/external/glfw/include" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/box2d-src/src/../include" -I"/home/shivank/Desktop/shivank_codes/loose letters/build/_deps/box2d-build/src"
 
 CXX_FLAGS = -O3 -DNDEBUG -std=c++17
 

@@ -275,29 +275,125 @@ install_prep/all: cmake_check_build_system
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 install_prep/all
 .PHONY : install_prep/all
 
-main.o: main.cpp.o
-.PHONY : main.o
+src/editor.o: src/editor.cpp.o
+.PHONY : src/editor.o
 
 # target to build an object file
-main.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/main.cpp.o
-.PHONY : main.cpp.o
+src/editor.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/editor.cpp.o
+.PHONY : src/editor.cpp.o
 
-main.i: main.cpp.i
-.PHONY : main.i
+src/editor.i: src/editor.cpp.i
+.PHONY : src/editor.i
 
 # target to preprocess a source file
-main.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/main.cpp.i
-.PHONY : main.cpp.i
+src/editor.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/editor.cpp.i
+.PHONY : src/editor.cpp.i
 
-main.s: main.cpp.s
-.PHONY : main.s
+src/editor.s: src/editor.cpp.s
+.PHONY : src/editor.s
 
 # target to generate assembly for a file
-main.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/main.cpp.s
-.PHONY : main.cpp.s
+src/editor.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/editor.cpp.s
+.PHONY : src/editor.cpp.s
+
+src/main.o: src/main.cpp.o
+.PHONY : src/main.o
+
+# target to build an object file
+src/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/main.cpp.o
+.PHONY : src/main.cpp.o
+
+src/main.i: src/main.cpp.i
+.PHONY : src/main.i
+
+# target to preprocess a source file
+src/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/main.cpp.i
+.PHONY : src/main.cpp.i
+
+src/main.s: src/main.cpp.s
+.PHONY : src/main.s
+
+# target to generate assembly for a file
+src/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/main.cpp.s
+.PHONY : src/main.cpp.s
+
+src/physics.o: src/physics.cpp.o
+.PHONY : src/physics.o
+
+# target to build an object file
+src/physics.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/physics.cpp.o
+.PHONY : src/physics.cpp.o
+
+src/physics.i: src/physics.cpp.i
+.PHONY : src/physics.i
+
+# target to preprocess a source file
+src/physics.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/physics.cpp.i
+.PHONY : src/physics.cpp.i
+
+src/physics.s: src/physics.cpp.s
+.PHONY : src/physics.s
+
+# target to generate assembly for a file
+src/physics.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/physics.cpp.s
+.PHONY : src/physics.cpp.s
+
+src/rendering.o: src/rendering.cpp.o
+.PHONY : src/rendering.o
+
+# target to build an object file
+src/rendering.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/rendering.cpp.o
+.PHONY : src/rendering.cpp.o
+
+src/rendering.i: src/rendering.cpp.i
+.PHONY : src/rendering.i
+
+# target to preprocess a source file
+src/rendering.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/rendering.cpp.i
+.PHONY : src/rendering.cpp.i
+
+src/rendering.s: src/rendering.cpp.s
+.PHONY : src/rendering.s
+
+# target to generate assembly for a file
+src/rendering.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/rendering.cpp.s
+.PHONY : src/rendering.cpp.s
+
+src/utils.o: src/utils.cpp.o
+.PHONY : src/utils.o
+
+# target to build an object file
+src/utils.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/utils.cpp.o
+.PHONY : src/utils.cpp.o
+
+src/utils.i: src/utils.cpp.i
+.PHONY : src/utils.i
+
+# target to preprocess a source file
+src/utils.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/utils.cpp.i
+.PHONY : src/utils.cpp.i
+
+src/utils.s: src/utils.cpp.s
+.PHONY : src/utils.s
+
+# target to generate assembly for a file
+src/utils.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/utils.cpp.s
+.PHONY : src/utils.cpp.s
 
 # Help Target
 help:
@@ -319,9 +415,21 @@ help:
 	@echo "... box2d"
 	@echo "... glfw"
 	@echo "... raylib"
-	@echo "... main.o"
-	@echo "... main.i"
-	@echo "... main.s"
+	@echo "... src/editor.o"
+	@echo "... src/editor.i"
+	@echo "... src/editor.s"
+	@echo "... src/main.o"
+	@echo "... src/main.i"
+	@echo "... src/main.s"
+	@echo "... src/physics.o"
+	@echo "... src/physics.i"
+	@echo "... src/physics.s"
+	@echo "... src/rendering.o"
+	@echo "... src/rendering.i"
+	@echo "... src/rendering.s"
+	@echo "... src/utils.o"
+	@echo "... src/utils.i"
+	@echo "... src/utils.s"
 .PHONY : help
 
 

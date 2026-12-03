@@ -63,5 +63,5 @@ events:
       - "/opt/cmake/share/cmake-4.5/Modules/CMakeDetermineSystem.cmake:220 (message)"
       - "CMakeLists.txt:16 (project)"
     message: |
-      The system is: Linux - 7.3.4-300.fc45.x86_64 - x86_64
+      The system is: Linux - 7.3.6-300.fc45.x86_64 - x86_64
 ...

@@ -32,7 +32,15 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(raylib box2d)
 
-add_executable(LooseLetters main.cpp)
+add_executable(LooseLetters
+    src/main.cpp
+    src/utils.cpp
+    src/physics.cpp
+    src/editor.cpp
+    src/rendering.cpp
+)
+
+target_include_directories(LooseLetters PRIVATE src)
 
 target_link_libraries(LooseLetters PRIVATE raylib box2d)
 

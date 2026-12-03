@@ -2,7 +2,11 @@ LooseLetters: \
   /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crt1.o \
   /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/crti.o \
   /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o \
-  CMakeFiles/LooseLetters.dir/main.cpp.o \
+  CMakeFiles/LooseLetters.dir/src/main.cpp.o \
+  CMakeFiles/LooseLetters.dir/src/utils.cpp.o \
+  CMakeFiles/LooseLetters.dir/src/physics.cpp.o \
+  CMakeFiles/LooseLetters.dir/src/editor.cpp.o \
+  CMakeFiles/LooseLetters.dir/src/rendering.cpp.o \
   _deps/raylib-build/raylib/libraylib.a \
   _deps/box2d-build/src/libbox2d.a \
   /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/libpthread.a \
@@ -62,7 +66,15 @@ LooseLetters: \
 
 /usr/lib/gcc/x86_64-redhat-linux/16/crtbegin.o:
 
-CMakeFiles/LooseLetters.dir/main.cpp.o:
+CMakeFiles/LooseLetters.dir/src/main.cpp.o:
+
+CMakeFiles/LooseLetters.dir/src/utils.cpp.o:
+
+CMakeFiles/LooseLetters.dir/src/physics.cpp.o:
+
+CMakeFiles/LooseLetters.dir/src/editor.cpp.o:
+
+CMakeFiles/LooseLetters.dir/src/rendering.cpp.o:
 
 _deps/raylib-build/raylib/libraylib.a:
 

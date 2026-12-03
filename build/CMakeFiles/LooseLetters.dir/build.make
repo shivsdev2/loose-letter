@@ -72,28 +72,92 @@ include CMakeFiles/LooseLetters.dir/flags.make
 CMakeFiles/LooseLetters.dir/codegen:
 .PHONY : CMakeFiles/LooseLetters.dir/codegen
 
-CMakeFiles/LooseLetters.dir/main.cpp.o: CMakeFiles/LooseLetters.dir/flags.make
-CMakeFiles/LooseLetters.dir/main.cpp.o: /home/shivank/Desktop/shivank_codes/loose\ letters/main.cpp
-CMakeFiles/LooseLetters.dir/main.cpp.o: CMakeFiles/LooseLetters.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/LooseLetters.dir/main.cpp.o"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/LooseLetters.dir/main.cpp.o -MF CMakeFiles/LooseLetters.dir/main.cpp.o.d -o CMakeFiles/LooseLetters.dir/main.cpp.o -c "/home/shivank/Desktop/shivank_codes/loose letters/main.cpp"
+CMakeFiles/LooseLetters.dir/src/main.cpp.o: CMakeFiles/LooseLetters.dir/flags.make
+CMakeFiles/LooseLetters.dir/src/main.cpp.o: /home/shivank/Desktop/shivank_codes/loose\ letters/src/main.cpp
+CMakeFiles/LooseLetters.dir/src/main.cpp.o: CMakeFiles/LooseLetters.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/LooseLetters.dir/src/main.cpp.o"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/LooseLetters.dir/src/main.cpp.o -MF CMakeFiles/LooseLetters.dir/src/main.cpp.o.d -o CMakeFiles/LooseLetters.dir/src/main.cpp.o -c "/home/shivank/Desktop/shivank_codes/loose letters/src/main.cpp"
 
-CMakeFiles/LooseLetters.dir/main.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/LooseLetters.dir/main.cpp.i"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/shivank/Desktop/shivank_codes/loose letters/main.cpp" > CMakeFiles/LooseLetters.dir/main.cpp.i
+CMakeFiles/LooseLetters.dir/src/main.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/LooseLetters.dir/src/main.cpp.i"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/shivank/Desktop/shivank_codes/loose letters/src/main.cpp" > CMakeFiles/LooseLetters.dir/src/main.cpp.i
 
-CMakeFiles/LooseLetters.dir/main.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/LooseLetters.dir/main.cpp.s"
-	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/shivank/Desktop/shivank_codes/loose letters/main.cpp" -o CMakeFiles/LooseLetters.dir/main.cpp.s
+CMakeFiles/LooseLetters.dir/src/main.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/LooseLetters.dir/src/main.cpp.s"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/shivank/Desktop/shivank_codes/loose letters/src/main.cpp" -o CMakeFiles/LooseLetters.dir/src/main.cpp.s
+
+CMakeFiles/LooseLetters.dir/src/utils.cpp.o: CMakeFiles/LooseLetters.dir/flags.make
+CMakeFiles/LooseLetters.dir/src/utils.cpp.o: /home/shivank/Desktop/shivank_codes/loose\ letters/src/utils.cpp
+CMakeFiles/LooseLetters.dir/src/utils.cpp.o: CMakeFiles/LooseLetters.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/LooseLetters.dir/src/utils.cpp.o"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/LooseLetters.dir/src/utils.cpp.o -MF CMakeFiles/LooseLetters.dir/src/utils.cpp.o.d -o CMakeFiles/LooseLetters.dir/src/utils.cpp.o -c "/home/shivank/Desktop/shivank_codes/loose letters/src/utils.cpp"
+
+CMakeFiles/LooseLetters.dir/src/utils.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/LooseLetters.dir/src/utils.cpp.i"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/shivank/Desktop/shivank_codes/loose letters/src/utils.cpp" > CMakeFiles/LooseLetters.dir/src/utils.cpp.i
+
+CMakeFiles/LooseLetters.dir/src/utils.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/LooseLetters.dir/src/utils.cpp.s"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/shivank/Desktop/shivank_codes/loose letters/src/utils.cpp" -o CMakeFiles/LooseLetters.dir/src/utils.cpp.s
+
+CMakeFiles/LooseLetters.dir/src/physics.cpp.o: CMakeFiles/LooseLetters.dir/flags.make
+CMakeFiles/LooseLetters.dir/src/physics.cpp.o: /home/shivank/Desktop/shivank_codes/loose\ letters/src/physics.cpp
+CMakeFiles/LooseLetters.dir/src/physics.cpp.o: CMakeFiles/LooseLetters.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/LooseLetters.dir/src/physics.cpp.o"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/LooseLetters.dir/src/physics.cpp.o -MF CMakeFiles/LooseLetters.dir/src/physics.cpp.o.d -o CMakeFiles/LooseLetters.dir/src/physics.cpp.o -c "/home/shivank/Desktop/shivank_codes/loose letters/src/physics.cpp"
+
+CMakeFiles/LooseLetters.dir/src/physics.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/LooseLetters.dir/src/physics.cpp.i"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/shivank/Desktop/shivank_codes/loose letters/src/physics.cpp" > CMakeFiles/LooseLetters.dir/src/physics.cpp.i
+
+CMakeFiles/LooseLetters.dir/src/physics.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/LooseLetters.dir/src/physics.cpp.s"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/shivank/Desktop/shivank_codes/loose letters/src/physics.cpp" -o CMakeFiles/LooseLetters.dir/src/physics.cpp.s
+
+CMakeFiles/LooseLetters.dir/src/editor.cpp.o: CMakeFiles/LooseLetters.dir/flags.make
+CMakeFiles/LooseLetters.dir/src/editor.cpp.o: /home/shivank/Desktop/shivank_codes/loose\ letters/src/editor.cpp
+CMakeFiles/LooseLetters.dir/src/editor.cpp.o: CMakeFiles/LooseLetters.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/LooseLetters.dir/src/editor.cpp.o"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/LooseLetters.dir/src/editor.cpp.o -MF CMakeFiles/LooseLetters.dir/src/editor.cpp.o.d -o CMakeFiles/LooseLetters.dir/src/editor.cpp.o -c "/home/shivank/Desktop/shivank_codes/loose letters/src/editor.cpp"
+
+CMakeFiles/LooseLetters.dir/src/editor.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/LooseLetters.dir/src/editor.cpp.i"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/shivank/Desktop/shivank_codes/loose letters/src/editor.cpp" > CMakeFiles/LooseLetters.dir/src/editor.cpp.i
+
+CMakeFiles/LooseLetters.dir/src/editor.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/LooseLetters.dir/src/editor.cpp.s"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/shivank/Desktop/shivank_codes/loose letters/src/editor.cpp" -o CMakeFiles/LooseLetters.dir/src/editor.cpp.s
+
+CMakeFiles/LooseLetters.dir/src/rendering.cpp.o: CMakeFiles/LooseLetters.dir/flags.make
+CMakeFiles/LooseLetters.dir/src/rendering.cpp.o: /home/shivank/Desktop/shivank_codes/loose\ letters/src/rendering.cpp
+CMakeFiles/LooseLetters.dir/src/rendering.cpp.o: CMakeFiles/LooseLetters.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/LooseLetters.dir/src/rendering.cpp.o"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/LooseLetters.dir/src/rendering.cpp.o -MF CMakeFiles/LooseLetters.dir/src/rendering.cpp.o.d -o CMakeFiles/LooseLetters.dir/src/rendering.cpp.o -c "/home/shivank/Desktop/shivank_codes/loose letters/src/rendering.cpp"
+
+CMakeFiles/LooseLetters.dir/src/rendering.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/LooseLetters.dir/src/rendering.cpp.i"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/shivank/Desktop/shivank_codes/loose letters/src/rendering.cpp" > CMakeFiles/LooseLetters.dir/src/rendering.cpp.i
+
+CMakeFiles/LooseLetters.dir/src/rendering.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/LooseLetters.dir/src/rendering.cpp.s"
+	/usr/lib64/ccache/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/shivank/Desktop/shivank_codes/loose letters/src/rendering.cpp" -o CMakeFiles/LooseLetters.dir/src/rendering.cpp.s
 
 # Object files for target LooseLetters
 LooseLetters_OBJECTS = \
-"CMakeFiles/LooseLetters.dir/main.cpp.o"
+"CMakeFiles/LooseLetters.dir/src/main.cpp.o" \
+"CMakeFiles/LooseLetters.dir/src/utils.cpp.o" \
+"CMakeFiles/LooseLetters.dir/src/physics.cpp.o" \
+"CMakeFiles/LooseLetters.dir/src/editor.cpp.o" \
+"CMakeFiles/LooseLetters.dir/src/rendering.cpp.o"
 
 # External object files for target LooseLetters
 LooseLetters_EXTERNAL_OBJECTS =
 
-LooseLetters: CMakeFiles/LooseLetters.dir/main.cpp.o
+LooseLetters: CMakeFiles/LooseLetters.dir/src/main.cpp.o
+LooseLetters: CMakeFiles/LooseLetters.dir/src/utils.cpp.o
+LooseLetters: CMakeFiles/LooseLetters.dir/src/physics.cpp.o
+LooseLetters: CMakeFiles/LooseLetters.dir/src/editor.cpp.o
+LooseLetters: CMakeFiles/LooseLetters.dir/src/rendering.cpp.o
 LooseLetters: CMakeFiles/LooseLetters.dir/build.make
 LooseLetters: CMakeFiles/LooseLetters.dir/compiler_depend.ts
 LooseLetters: _deps/raylib-build/raylib/libraylib.a
@@ -104,7 +168,7 @@ LooseLetters: /usr/lib64/libGLU.so
 LooseLetters: /usr/lib64/librt.a
 LooseLetters: /usr/lib64/libm.so
 LooseLetters: CMakeFiles/LooseLetters.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable LooseLetters"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/shivank/Desktop/shivank_codes/loose letters/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX executable LooseLetters"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/LooseLetters.dir/link.txt --verbose=$(VERBOSE)
 	/opt/cmake/bin/cmake -E copy_if_different /home/shivank/Desktop/shivank_codes/loose\ letters/fonts/Roboto-Regular.ttf /home/shivank/Desktop/shivank_codes/loose\ letters/build/Roboto-Regular.ttf
 
