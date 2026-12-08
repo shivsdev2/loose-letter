@@ -38,6 +38,7 @@ add_executable(LooseLetters
     src/physics.cpp
     src/editor.cpp
     src/rendering.cpp
+    src/font_manager.cpp
 )
 
 target_include_directories(LooseLetters PRIVATE src)
@@ -49,7 +50,11 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${CMAKE_SOURCE_DIR}/fonts/Roboto-Regular.ttf
         $<TARGET_FILE_DIR:LooseLetters>/Roboto-Regular.ttf
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/fonts
+        $<TARGET_FILE_DIR:LooseLetters>/fonts
 )
 
 install(TARGETS LooseLetters DESTINATION bin)
 install(FILES ${CMAKE_SOURCE_DIR}/fonts/Roboto-Regular.ttf DESTINATION bin)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/fonts/ DESTINATION bin/fonts)

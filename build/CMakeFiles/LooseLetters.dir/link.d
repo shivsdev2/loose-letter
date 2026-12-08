@@ -7,6 +7,7 @@ LooseLetters: \
   CMakeFiles/LooseLetters.dir/src/physics.cpp.o \
   CMakeFiles/LooseLetters.dir/src/editor.cpp.o \
   CMakeFiles/LooseLetters.dir/src/rendering.cpp.o \
+  CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o \
   _deps/raylib-build/raylib/libraylib.a \
   _deps/box2d-build/src/libbox2d.a \
   /usr/lib/gcc/x86_64-redhat-linux/16/../../../../lib64/libpthread.a \
@@ -75,6 +76,8 @@ CMakeFiles/LooseLetters.dir/src/physics.cpp.o:
 CMakeFiles/LooseLetters.dir/src/editor.cpp.o:
 
 CMakeFiles/LooseLetters.dir/src/rendering.cpp.o:
+
+CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o:
 
 _deps/raylib-build/raylib/libraylib.a:
 

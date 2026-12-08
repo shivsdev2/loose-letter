@@ -142,6 +142,7 @@ CMakeFiles/LooseLetters.dir/src/main.cpp.o: \
  /home/shivank/Desktop/shivank_codes/loose\ letters/src/physics.hpp \
  /home/shivank/Desktop/shivank_codes/loose\ letters/src/editor.hpp \
  /home/shivank/Desktop/shivank_codes/loose\ letters/src/rendering.hpp \
+ /home/shivank/Desktop/shivank_codes/loose\ letters/src/font_manager.hpp \
  /usr/include/c++/16/algorithm /usr/include/c++/16/bits/stl_algo.h \
  /usr/include/c++/16/bits/algorithmfwd.h \
  /usr/include/c++/16/bits/stl_heap.h \

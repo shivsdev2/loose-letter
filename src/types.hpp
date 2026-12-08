@@ -7,6 +7,7 @@
 
 #define SCALE 30.0f
 #define PAD 30.0f
+#define TEXT_LEFT 86.0f
 
 struct Word
 {
@@ -19,7 +20,7 @@ struct Editor
     std::string text;
     int cursor = 0;
     float scroll = 0;
-    float fontSize = 22;
+    float fontSize = 26;
 
     float lineHeight() const { return fontSize * 1.45f; }
 
@@ -37,4 +38,18 @@ struct Search
     int cycle = -1;
     std::vector<int> matches;
     std::vector<int> wordMatches;
+};
+
+struct FontManager
+{
+    std::vector<std::string> fontPaths;
+    std::vector<Font> fonts;
+    int currentFontIndex = 0;
+    bool showFontMenu = false;
+    float fontMenuScroll = 0;
+
+    void loadFonts(const std::string& fontsDir);
+    void unloadFonts();
+    Font getCurrentFont() const;
+    std::string getCurrentFontName() const;
 };

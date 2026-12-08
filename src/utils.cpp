@@ -9,8 +9,17 @@
 #endif
 
 #include <filesystem>
-#include <algorithm>
 #include <cctype>
+
+namespace
+{
+std::string lowercase(std::string text)
+{
+    for (char& c : text)
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text;
+}
+}
 
 std::string getExeDir()
 {
@@ -36,10 +45,8 @@ std::vector<int> findText(const std::string& text, const std::string& search)
     std::vector<int> results;
     if (search.empty()) return results;
 
-    std::string lowerText = text;
-    std::string lowerSearch = search;
-    for (char& c : lowerText) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    for (char& c : lowerSearch) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    const std::string lowerText = lowercase(text);
+    const std::string lowerSearch = lowercase(search);
 
     size_t pos = 0;
     while ((pos = lowerText.find(lowerSearch, pos)) != std::string::npos)
@@ -48,6 +55,12 @@ std::vector<int> findText(const std::string& text, const std::string& search)
         pos++;
     }
     return results;
+}
+
+bool containsText(const std::string& text, const std::string& search)
+{
+    if (search.empty()) return false;
+    return lowercase(text).find(lowercase(search)) != std::string::npos;
 }
 
 int countWords(const Editor& editor, const std::vector<Word>& words)

@@ -2,7 +2,7 @@
 #include "utils.hpp"
 #include "physics.hpp"
 #include "raylib.h"
-#include <cmath>
+#include <algorithm>
 
 void Editor::clampCursor()
 {
@@ -65,17 +65,49 @@ void updateSearch(Search& search, Editor& editor, std::vector<Word>& words)
     search.matches = findText(editor.text, search.query);
 
     for (int i = 0; i < static_cast<int>(words.size()); i++)
-        if (!findText(words[i].text, search.query).empty())
+        if (containsText(words[i].text, search.query))
             search.wordMatches.push_back(i);
+}
+
+namespace
+{
+void dropWordAtCursor(Editor& editor, Font font, b2WorldId world, std::vector<Word>& words)
+{
+    int end = editor.cursor - 1;
+    while (end >= 0 && (editor.text[end] == ' ' || editor.text[end] == '\t'))
+        end--;
+
+    if (end < 0 || editor.text[end] == '\n') return;
+
+    int start = end;
+    while (start >= 0 && editor.text[start] != ' ' &&
+           editor.text[start] != '\n' && editor.text[start] != '\t')
+        start--;
+    start++;
+
+    const std::string word = editor.text.substr(start, end - start + 1);
+    const int lineStart = editor.lineStart(start);
+    const std::string before = editor.text.substr(lineStart, start - lineStart);
+    const float x = TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
+    const float y = PAD + 40.0f - editor.scroll + editor.lineOf(start) * editor.lineHeight();
+
+    dropWord(word, x, y, font, editor, world, words);
+    editor.text.erase(start, end - start + 1);
+    editor.cursor = start;
+}
 }
 
 void handleEditor(Editor& editor, Search& search, Font font,
                   b2WorldId world, std::vector<Word>& words, bool physicsEnabled)
 {
+    static float backspaceRepeatTimer = 0.0f;
+    static float deleteRepeatTimer = 0.0f;
     bool ctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 
     if (ctrl)
     {
+        backspaceRepeatTimer = 0.0f;
+        deleteRepeatTimer = 0.0f;
         if (IsKeyPressed(KEY_C)) SetClipboardText(editor.text.c_str());
 
         if (IsKeyPressed(KEY_V))
@@ -102,6 +134,8 @@ void handleEditor(Editor& editor, Search& search, Font font,
     {
         if (key >= 32 && key <= 126)
         {
+            if (key == ' ' && physicsEnabled)
+                dropWordAtCursor(editor, font, world, words);
             editor.text.insert(editor.cursor, 1, static_cast<char>(key));
             editor.cursor++;
         }
@@ -114,109 +148,61 @@ void handleEditor(Editor& editor, Search& search, Font font,
         editor.cursor++;
     }
 
-    // Continuous delete with acceleration
-    static float backspaceHoldTime = 0.0f;
-    static float deleteHoldTime = 0.0f;
-    static float backspaceAccumulator = 0.0f;
-    static float deleteAccumulator = 0.0f;
-    float dt = GetFrameTime();
-
-    bool backspaceDown = IsKeyDown(KEY_BACKSPACE);
-    bool deleteDown = IsKeyDown(KEY_DELETE);
-
-    if (backspaceDown && editor.cursor > 0)
+    const float dt = GetFrameTime();
+    if (IsKeyPressed(KEY_BACKSPACE))
     {
-        backspaceHoldTime += dt;
-        float initialDelay = 0.4f;
-        float repeatRate = ctrl ? 0.02f : 0.05f; // Faster with Ctrl
-        float minRate = ctrl ? 0.005f : 0.015f;
-
-        if (backspaceHoldTime >= initialDelay)
+        if (editor.cursor > 0)
         {
-            float acceleratedRate = std::max(minRate, repeatRate * std::powf(0.85f, (backspaceHoldTime - initialDelay) * 10.0f));
-            backspaceAccumulator += dt;
-            while (backspaceAccumulator >= acceleratedRate && editor.cursor > 0)
+            editor.text.erase(editor.cursor - 1, 1);
+            editor.cursor--;
+        }
+        backspaceRepeatTimer = 0.4f;
+    }
+    else if (IsKeyDown(KEY_BACKSPACE))
+    {
+        backspaceRepeatTimer -= dt;
+        if (backspaceRepeatTimer <= 0.0f)
+        {
+            if (editor.cursor > 0)
             {
                 editor.text.erase(editor.cursor - 1, 1);
                 editor.cursor--;
-                backspaceAccumulator -= acceleratedRate;
             }
+            backspaceRepeatTimer = 0.04f;
         }
     }
-    else
+    else backspaceRepeatTimer = 0.0f;
+
+    if (IsKeyPressed(KEY_DELETE))
     {
-        backspaceHoldTime = 0.0f;
-        backspaceAccumulator = 0.0f;
+        if (editor.cursor < static_cast<int>(editor.text.size()))
+            editor.text.erase(editor.cursor, 1);
+        deleteRepeatTimer = 0.4f;
     }
-
-    if (deleteDown && editor.cursor < static_cast<int>(editor.text.size()))
+    else if (IsKeyDown(KEY_DELETE))
     {
-        deleteHoldTime += dt;
-        float initialDelay = 0.4f;
-        float repeatRate = ctrl ? 0.02f : 0.05f; // Faster with Ctrl
-        float minRate = ctrl ? 0.005f : 0.015f;
-
-        if (deleteHoldTime >= initialDelay)
+        deleteRepeatTimer -= dt;
+        if (deleteRepeatTimer <= 0.0f)
         {
-            float acceleratedRate = std::max(minRate, repeatRate * std::powf(0.85f, (deleteHoldTime - initialDelay) * 10.0f));
-            deleteAccumulator += dt;
-            while (deleteAccumulator >= acceleratedRate && editor.cursor < static_cast<int>(editor.text.size()))
-            {
+            if (editor.cursor < static_cast<int>(editor.text.size()))
                 editor.text.erase(editor.cursor, 1);
-                deleteAccumulator -= acceleratedRate;
-            }
+            deleteRepeatTimer = 0.04f;
         }
     }
-    else
-    {
-        deleteHoldTime = 0.0f;
-        deleteAccumulator = 0.0f;
-    }
+    else deleteRepeatTimer = 0.0f;
 
     if (IsKeyPressed(KEY_LEFT) && editor.cursor > 0) editor.cursor--;
     if (IsKeyPressed(KEY_RIGHT) && editor.cursor < static_cast<int>(editor.text.size())) editor.cursor++;
     if (IsKeyPressed(KEY_UP)) moveVertical(editor, false);
     if (IsKeyPressed(KEY_DOWN)) moveVertical(editor, true);
 
-    if (IsKeyPressed(KEY_SPACE))
-    {
-        if (physicsEnabled)
-        {
-            int end = editor.cursor - 1;
-            while (end >= 0 && (editor.text[end] == ' ' || editor.text[end] == '\t'))
-                end--;
-
-            if (end >= 0 && editor.text[end] != '\n')
-            {
-                int start = end;
-                while (start >= 0 && editor.text[start] != ' ' &&
-                       editor.text[start] != '\n' && editor.text[start] != '\t')
-                    start--;
-                start++;
-
-                std::string word = editor.text.substr(start, end - start + 1);
-                int lineStart = editor.lineStart(start);
-                std::string before = editor.text.substr(lineStart, start - lineStart);
-
-                float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
-                float y = PAD + 40.0f - editor.scroll + editor.lineOf(start) * editor.lineHeight();
-
-                dropWord(word, x, y, font, editor, world, words);
-
-                editor.text.erase(start, end - start + 1);
-                editor.cursor = start;
-            }
-        }
-
-        editor.text.insert(editor.cursor, " ");
-        editor.cursor++;
-    }
-
     if (IsKeyPressed(KEY_F2)) editor.fontSize = std::max(10.0f, editor.fontSize - 2);
     if (IsKeyPressed(KEY_F3)) editor.fontSize = std::min(60.0f, editor.fontSize + 2);
 
     editor.clampCursor();
-}void handleSearch(Search& search, Editor& editor, std::vector<Word>& words)
+}
+
+void handleSearch(Search& search, Editor& editor, std::vector<Word>& words)
 {
     int key = GetCharPressed();
     while (key > 0)

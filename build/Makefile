@@ -299,6 +299,30 @@ src/editor.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/editor.cpp.s
 .PHONY : src/editor.cpp.s
 
+src/font_manager.o: src/font_manager.cpp.o
+.PHONY : src/font_manager.o
+
+# target to build an object file
+src/font_manager.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o
+.PHONY : src/font_manager.cpp.o
+
+src/font_manager.i: src/font_manager.cpp.i
+.PHONY : src/font_manager.i
+
+# target to preprocess a source file
+src/font_manager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/font_manager.cpp.i
+.PHONY : src/font_manager.cpp.i
+
+src/font_manager.s: src/font_manager.cpp.s
+.PHONY : src/font_manager.s
+
+# target to generate assembly for a file
+src/font_manager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/LooseLetters.dir/build.make CMakeFiles/LooseLetters.dir/src/font_manager.cpp.s
+.PHONY : src/font_manager.cpp.s
+
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
@@ -418,6 +442,9 @@ help:
 	@echo "... src/editor.o"
 	@echo "... src/editor.i"
 	@echo "... src/editor.s"
+	@echo "... src/font_manager.o"
+	@echo "... src/font_manager.i"
+	@echo "... src/font_manager.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"

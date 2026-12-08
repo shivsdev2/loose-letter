@@ -1,7 +1,6 @@
 #include "rendering.hpp"
 #include "utils.hpp"
 #include "raylib.h"
-#include <algorithm>
 
 void drawSearch(Search& search, Font font, int width)
 {
@@ -45,13 +44,29 @@ void drawEditor(Editor& editor, Search& search, Font font, int screenHeight)
 
     float top = PAD + 40.0f - editor.scroll;
     if (search.open) top += 40.0f;
-    float bottomLimit = screenHeight - 30.0f;
+    float bottomLimit = screenHeight - 38.0f;
+    const int cursorLine = editor.lineOf(editor.cursor);
+
+    DrawLine(TEXT_LEFT - 12, top, TEXT_LEFT - 12, bottomLimit,
+             Color{45, 47, 54, 255});
 
     for (int i = 0; i < static_cast<int>(lines.size()); i++)
     {
         float y = top + i * editor.lineHeight();
         if (y + editor.fontSize < 0 || y > screenHeight) continue;
         if (y + editor.fontSize > bottomLimit + 1.0f) continue;
+
+        const char* lineNumber = TextFormat("%d", i + 1);
+        const Vector2 lineNumberSize = MeasureTextEx(font, lineNumber, 16, 1);
+        const bool currentLine = i == cursorLine;
+        if (currentLine)
+            DrawRectangle(PAD, y, GetScreenWidth() - PAD * 2, editor.fontSize,
+                          Color{27, 30, 36, 255});
+        DrawTextEx(font, lineNumber,
+                   {TEXT_LEFT - 22 - lineNumberSize.x,
+                    y + (editor.fontSize - lineNumberSize.y) / 2},
+                   16, 1, currentLine ? Color{150, 180, 220, 255}
+                                      : Color{90, 94, 104, 255});
 
         if (!search.query.empty())
         {
@@ -61,7 +76,7 @@ void drawEditor(Editor& editor, Search& search, Font font, int screenHeight)
                 std::string before = lines[i].substr(0, pos);
                 std::string matched = lines[i].substr(pos, search.query.size());
 
-                float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1).x;
+                float x = TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1).x;
                 float width = MeasureTextEx(font, matched.c_str(), editor.fontSize, 1).x;
 
                 DrawRectangle(x, y, width, editor.fontSize, Color{90, 80, 30, 200});
@@ -69,19 +84,19 @@ void drawEditor(Editor& editor, Search& search, Font font, int screenHeight)
         }
 
         if (!lines[i].empty())
-            DrawTextEx(font, lines[i].c_str(), {PAD, y}, editor.fontSize, 1,
+            DrawTextEx(font, lines[i].c_str(), {TEXT_LEFT, y}, editor.fontSize, 1,
                        Color{220, 222, 230, 255});
     }
 
-    bool cursorVisible = !search.open ? ((int)(GetTime() * 2) % 2 == 0) : true;
+    const bool cursorVisible = search.open || (static_cast<int>(GetTime() * 2) % 2 == 0);
     if (cursorVisible)
     {
         int start = editor.lineStart(editor.cursor);
-        std::string before = editor.text.substr(start, editor.cursor - start);
-        float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1).x;
+        const std::string before = editor.text.substr(start, editor.cursor - start);
+        const float x = TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1).x;
         float y = top + editor.lineOf(editor.cursor) * editor.lineHeight();
         if (y + editor.fontSize <= bottomLimit + 1.0f && y >= -editor.fontSize)
-            DrawLineEx({x, y}, {x, y + editor.fontSize}, 2, RAYWHITE);
+            DrawLineEx({x, y}, {x, y + editor.fontSize}, 2, Color{175, 205, 245, 255});
     }
 }
 

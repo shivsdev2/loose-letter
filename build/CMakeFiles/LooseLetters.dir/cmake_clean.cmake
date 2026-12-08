@@ -2,6 +2,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/LooseLetters.dir/link.d"
   "CMakeFiles/LooseLetters.dir/src/editor.cpp.o"
   "CMakeFiles/LooseLetters.dir/src/editor.cpp.o.d"
+  "CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o"
+  "CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o.d"
   "CMakeFiles/LooseLetters.dir/src/main.cpp.o"
   "CMakeFiles/LooseLetters.dir/src/main.cpp.o.d"
   "CMakeFiles/LooseLetters.dir/src/physics.cpp.o"

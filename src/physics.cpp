@@ -94,7 +94,7 @@ void applyPhysicsToAllText(Editor& editor, b2WorldId world, std::vector<Word>& w
             if (!word.empty())
             {
                 std::string before = line.substr(0, start);
-                float x = PAD + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
+                float x = TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
                 float y = PAD + 40.0f + i * editor.lineHeight();
                 dropWord(word, x, y, font, editor, world, words);
             }

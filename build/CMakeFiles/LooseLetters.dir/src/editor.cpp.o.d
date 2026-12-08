@@ -140,4 +140,11 @@ CMakeFiles/LooseLetters.dir/src/editor.cpp.o: \
  /usr/include/c++/16/bits/stl_bvector.h \
  /usr/include/c++/16/bits/vector.tcc \
  /home/shivank/Desktop/shivank_codes/loose\ letters/src/utils.hpp \
- /home/shivank/Desktop/shivank_codes/loose\ letters/src/physics.hpp
+ /home/shivank/Desktop/shivank_codes/loose\ letters/src/physics.hpp \
+ /usr/include/c++/16/algorithm /usr/include/c++/16/bits/stl_algo.h \
+ /usr/include/c++/16/bits/algorithmfwd.h \
+ /usr/include/c++/16/bits/stl_heap.h \
+ /usr/include/c++/16/bits/uniform_int_dist.h \
+ /usr/include/c++/16/bits/stl_tempbuf.h \
+ /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+ /usr/include/c++/16/pstl/execution_defs.h

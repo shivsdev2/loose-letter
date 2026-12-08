@@ -9,6 +9,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/shivank/Desktop/shivank_codes/loose letters/src/editor.cpp" "CMakeFiles/LooseLetters.dir/src/editor.cpp.o" "gcc" "CMakeFiles/LooseLetters.dir/src/editor.cpp.o.d"
+  "/home/shivank/Desktop/shivank_codes/loose letters/src/font_manager.cpp" "CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o" "gcc" "CMakeFiles/LooseLetters.dir/src/font_manager.cpp.o.d"
   "/home/shivank/Desktop/shivank_codes/loose letters/src/main.cpp" "CMakeFiles/LooseLetters.dir/src/main.cpp.o" "gcc" "CMakeFiles/LooseLetters.dir/src/main.cpp.o.d"
   "/home/shivank/Desktop/shivank_codes/loose letters/src/physics.cpp" "CMakeFiles/LooseLetters.dir/src/physics.cpp.o" "gcc" "CMakeFiles/LooseLetters.dir/src/physics.cpp.o.d"
   "/home/shivank/Desktop/shivank_codes/loose letters/src/rendering.cpp" "CMakeFiles/LooseLetters.dir/src/rendering.cpp.o" "gcc" "CMakeFiles/LooseLetters.dir/src/rendering.cpp.o.d"
