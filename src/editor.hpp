@@ -2,14 +2,15 @@
 
 #include "types.hpp"
 #include <string>
+#include <vector>
 
-class Font; // forward declaration
+struct Font; // forward declaration (raylib struct)
 
-void handleEditor(Editor& editor, Search& search, Font font,
+void handleEditor(Editor& editor, Search& search, const Font& font,
                   b2WorldId world, std::vector<Word>& words, bool physicsEnabled);
 
 void handleSearch(Search& search, Editor& editor, std::vector<Word>& words);
 
-void moveVertical(Editor& editor, bool down);
-
 void updateSearch(Search& search, Editor& editor, std::vector<Word>& words);
+
+std::vector<std::string> splitLines(const std::string& text);

@@ -5,9 +5,48 @@
 #include <string>
 #include <vector>
 
-#define SCALE 30.0f
-#define PAD 30.0f
-#define TEXT_LEFT 86.0f
+namespace Constants
+{
+    constexpr float SCALE = 30.0f;
+    constexpr float PAD = 30.0f;
+    constexpr float TEXT_LEFT = 86.0f;
+    constexpr float LINE_HEIGHT_MULTIPLIER = 1.45f;
+    constexpr float WORD_MIN_HALF_WIDTH = 0.2f;
+    constexpr float WORD_BOX_HEIGHT = 0.45f;
+    constexpr float GROUND_HEIGHT = 0.5f;
+    constexpr float WALL_THICKNESS = 0.5f;
+    constexpr float WALL_FRICTION = 0.3f;
+    constexpr float WALL_RESTITUTION = 0.2f;
+    constexpr float GROUND_FRICTION = 0.5f;
+    constexpr float GROUND_RESTITUTION = 0.1f;
+    constexpr float WORD_DENSITY = 1.0f;
+    constexpr float WORD_FRICTION = 0.5f;
+    constexpr float WORD_RESTITUTION = 0.1f;
+    constexpr float BACKSPACE_INITIAL_DELAY = 0.4f;
+    constexpr float BACKSPACE_REPEAT_DELAY = 0.04f;
+    constexpr float DELETE_INITIAL_DELAY = 0.4f;
+    constexpr float DELETE_REPEAT_DELAY = 0.04f;
+    constexpr float FONT_SIZE_MIN = 10.0f;
+    constexpr float FONT_SIZE_MAX = 60.0f;
+    constexpr float FONT_SIZE_STEP = 2.0f;
+    constexpr int FONT_LOAD_SIZE = 96;
+    constexpr float FONT_MENU_WIDTH = 280.0f;
+    constexpr float FONT_MENU_HEIGHT = 360.0f;
+    constexpr float FONT_MENU_ITEM_HEIGHT = 36.0f;
+    constexpr float FONT_MENU_SCROLL_SPEED = 30.0f;
+    constexpr float ACTION_MENU_WIDTH = 224.0f;
+    constexpr float ACTION_MENU_HEIGHT = 136.0f;
+    constexpr float ACTION_MENU_ITEM_HEIGHT = 40.0f;
+    constexpr float MENU_BUTTON_SIZE = 36.0f;
+    constexpr float STATUS_BAR_HEIGHT = 38.0f;
+    constexpr float TOP_PADDING = 40.0f;
+    constexpr float SEARCH_BAR_EXTRA_PADDING = 40.0f;
+    constexpr float LINE_NUMBER_MARGIN = 12.0f;
+    constexpr float LINE_NUMBER_FONT_SIZE = 16.0f;
+    constexpr float CURSOR_BLINK_RATE = 2.0f;
+    constexpr int PHYSICS_SUB_STEPS = 4;
+    constexpr float LINE_BREAK_THRESHOLD_MULTIPLIER = 1.0f;
+}
 
 struct Word
 {
@@ -21,8 +60,10 @@ struct Editor
     int cursor = 0;
     float scroll = 0;
     float fontSize = 26;
+    float backspaceRepeatTimer = 0.0f;
+    float deleteRepeatTimer = 0.0f;
 
-    float lineHeight() const { return fontSize * 1.45f; }
+    float lineHeight() const { return fontSize * Constants::LINE_HEIGHT_MULTIPLIER; }
 
     int lineStart(int pos) const;
     int lineEnd(int pos) const;
@@ -51,5 +92,4 @@ struct FontManager
     void loadFonts(const std::string& fontsDir);
     void unloadFonts();
     Font getCurrentFont() const;
-    std::string getCurrentFontName() const;
 };

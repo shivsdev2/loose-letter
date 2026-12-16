@@ -13,11 +13,13 @@
 
 namespace
 {
-std::string lowercase(std::string text)
+std::string toLower(const std::string& text)
 {
-    for (char& c : text)
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return text;
+    std::string result;
+    result.reserve(text.size());
+    for (unsigned char c : text)
+        result += static_cast<char>(std::tolower(c));
+    return result;
 }
 }
 
@@ -45,8 +47,8 @@ std::vector<int> findText(const std::string& text, const std::string& search)
     std::vector<int> results;
     if (search.empty()) return results;
 
-    const std::string lowerText = lowercase(text);
-    const std::string lowerSearch = lowercase(search);
+    const std::string lowerText = toLower(text);
+    const std::string lowerSearch = toLower(search);
 
     size_t pos = 0;
     while ((pos = lowerText.find(lowerSearch, pos)) != std::string::npos)
@@ -60,7 +62,7 @@ std::vector<int> findText(const std::string& text, const std::string& search)
 bool containsText(const std::string& text, const std::string& search)
 {
     if (search.empty()) return false;
-    return lowercase(text).find(lowercase(search)) != std::string::npos;
+    return toLower(text).find(toLower(search)) != std::string::npos;
 }
 
 int countWords(const Editor& editor, const std::vector<Word>& words)

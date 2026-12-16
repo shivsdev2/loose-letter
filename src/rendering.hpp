@@ -2,10 +2,10 @@
 
 #include "types.hpp"
 
-class Font; // forward declaration
+struct Font; // forward declaration (raylib struct)
 
-void drawSearch(Search& search, Font font, int width);
+void drawSearch(const Search& search, const Font& font, int width);
 
-void drawEditor(Editor& editor, Search& search, Font font, int screenHeight);
+void drawEditor(const Editor& editor, const Search& search, const Font& font, int screenHeight);
 
-void drawWords(std::vector<Word>& words, Search& search, Editor& editor, Font font);
+void drawWords(const std::vector<Word>& words, const Search& search, const Editor& editor, const Font& font);

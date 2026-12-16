@@ -1,4 +1,5 @@
 #include "physics.hpp"
+#include "editor.hpp"
 #include "raylib.h"
 #include <algorithm>
 
@@ -11,74 +12,63 @@ void createWalls(b2WorldId world, b2BodyId& ground, b2BodyId& leftWall,
 
     b2BodyDef bodyDef = b2DefaultBodyDef();
     b2ShapeDef shapeDef = b2DefaultShapeDef();
-    shapeDef.material.friction = 0.5f;
-    shapeDef.material.restitution = 0.1f;
+    shapeDef.material.friction = Constants::GROUND_FRICTION;
+    shapeDef.material.restitution = Constants::GROUND_RESTITUTION;
 
-    bodyDef.position = { width / 2.0f / SCALE, (height - 30) / SCALE };
+    bodyDef.position = { width / 2.0f / Constants::SCALE, (height - 30) / Constants::SCALE };
     ground = b2CreateBody(world, &bodyDef);
-    b2Polygon groundBox = b2MakeBox(width / 2.0f / SCALE, 0.5f / SCALE);
+    b2Polygon groundBox = b2MakeBox(width / 2.0f / Constants::SCALE, Constants::GROUND_HEIGHT / Constants::SCALE);
     b2CreatePolygonShape(ground, &shapeDef, &groundBox);
 
     b2ShapeDef wallDef = b2DefaultShapeDef();
-    wallDef.material.friction = 0.3f;
-    wallDef.material.restitution = 0.2f;
+    wallDef.material.friction = Constants::WALL_FRICTION;
+    wallDef.material.restitution = Constants::WALL_RESTITUTION;
 
-    bodyDef.position = { 0.5f / SCALE, height / 2.0f / SCALE };
+    bodyDef.position = { Constants::WALL_THICKNESS / Constants::SCALE, height / 2.0f / Constants::SCALE };
     leftWall = b2CreateBody(world, &bodyDef);
-    b2Polygon leftBox = b2MakeBox(0.5f / SCALE, height / 2.0f / SCALE);
+    b2Polygon leftBox = b2MakeBox(Constants::WALL_THICKNESS / Constants::SCALE, height / 2.0f / Constants::SCALE);
     b2CreatePolygonShape(leftWall, &wallDef, &leftBox);
 
-    bodyDef.position = { (width - 1) / SCALE, height / 2.0f / SCALE };
+    bodyDef.position = { (width - 1) / Constants::SCALE, height / 2.0f / Constants::SCALE };
     rightWall = b2CreateBody(world, &bodyDef);
-    b2Polygon rightBox = b2MakeBox(0.5f / SCALE, height / 2.0f / SCALE);
+    b2Polygon rightBox = b2MakeBox(Constants::WALL_THICKNESS / Constants::SCALE, height / 2.0f / Constants::SCALE);
     b2CreatePolygonShape(rightWall, &wallDef, &rightBox);
 }
 
-void dropWord(const std::string& text, float x, float y, Font font, Editor& editor,
+void dropWord(const std::string& text, float x, float y, const Font& font, Editor& editor,
               b2WorldId world, std::vector<Word>& words)
 {
     if (text.empty()) return;
 
     b2BodyDef bodyDef = b2DefaultBodyDef();
     bodyDef.type = b2_dynamicBody;
-    bodyDef.position = { x / SCALE, y / SCALE };
+    bodyDef.position = { x / Constants::SCALE, y / Constants::SCALE };
     b2BodyId body = b2CreateBody(world, &bodyDef);
 
     float width = MeasureTextEx(font, text.c_str(), editor.fontSize, 1.0f).x;
-    float halfWidth = width / SCALE / 2.0f;
-    if (halfWidth < 0.2f) halfWidth = 0.2f;
+    float halfWidth = width / Constants::SCALE / 2.0f;
+    if (halfWidth < Constants::WORD_MIN_HALF_WIDTH) halfWidth = Constants::WORD_MIN_HALF_WIDTH;
 
-    b2Polygon box = b2MakeBox(halfWidth, 0.45f);
+    b2Polygon box = b2MakeBox(halfWidth, Constants::WORD_BOX_HEIGHT);
     b2ShapeDef shapeDef = b2DefaultShapeDef();
-    shapeDef.density = 1.0f;
-    shapeDef.material.friction = 0.5f;
-    shapeDef.material.restitution = 0.1f;
+    shapeDef.density = Constants::WORD_DENSITY;
+    shapeDef.material.friction = Constants::WORD_FRICTION;
+    shapeDef.material.restitution = Constants::WORD_RESTITUTION;
     b2CreatePolygonShape(body, &shapeDef, &box);
 
     words.push_back({ text, body });
 }
 
-void clearWords(b2WorldId world, std::vector<Word>& words)
+void clearWords(std::vector<Word>& words)
 {
     for (auto& word : words)
         if (b2Body_IsValid(word.body)) b2DestroyBody(word.body);
     words.clear();
 }
 
-void applyPhysicsToAllText(Editor& editor, b2WorldId world, std::vector<Word>& words, Font font)
+void applyPhysicsToAllText(Editor& editor, b2WorldId world, std::vector<Word>& words, const Font& font)
 {
-    std::vector<std::string> lines;
-    std::string current;
-    for (char c : editor.text)
-    {
-        if (c == '\n')
-        {
-            lines.push_back(current);
-            current.clear();
-        }
-        else current += c;
-    }
-    lines.push_back(current);
+    std::vector<std::string> lines = splitLines(editor.text);
 
     for (int i = 0; i < static_cast<int>(lines.size()); i++)
     {
@@ -94,8 +84,8 @@ void applyPhysicsToAllText(Editor& editor, b2WorldId world, std::vector<Word>& w
             if (!word.empty())
             {
                 std::string before = line.substr(0, start);
-                float x = TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
-                float y = PAD + 40.0f + i * editor.lineHeight();
+                float x = Constants::TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
+                float y = Constants::PAD + Constants::TOP_PADDING + i * editor.lineHeight();
                 dropWord(word, x, y, font, editor, world, words);
             }
         }
@@ -105,11 +95,8 @@ void applyPhysicsToAllText(Editor& editor, b2WorldId world, std::vector<Word>& w
     editor.scroll = 0.0f;
 }
 
-void convertPhysicsToText(Editor& editor, b2WorldId world, std::vector<Word>& words, Font font)
+void convertPhysicsToText(Editor& editor, std::vector<Word>& words)
 {
-    (void)world;
-    (void)font;
-
     if (words.empty()) return;
 
     std::vector<std::pair<float, std::string>> wordPositions;
@@ -117,7 +104,7 @@ void convertPhysicsToText(Editor& editor, b2WorldId world, std::vector<Word>& wo
     {
         if (!b2Body_IsValid(word.body)) continue;
         b2Vec2 pos = b2Body_GetPosition(word.body);
-        wordPositions.push_back({ pos.y * SCALE, word.text });
+        wordPositions.push_back({ pos.y * Constants::SCALE, word.text });
     }
 
     std::sort(wordPositions.begin(), wordPositions.end(),
@@ -127,7 +114,7 @@ void convertPhysicsToText(Editor& editor, b2WorldId world, std::vector<Word>& wo
     float lastY = -1000.0f;
     for (auto& wp : wordPositions)
     {
-        if (lastY >= 0 && wp.first - lastY > editor.fontSize * 1.0f)
+        if (lastY >= 0 && wp.first - lastY > editor.fontSize * Constants::LINE_BREAK_THRESHOLD_MULTIPLIER)
         {
             result += "\n";
         }
@@ -139,7 +126,7 @@ void convertPhysicsToText(Editor& editor, b2WorldId world, std::vector<Word>& wo
         lastY = wp.first;
     }
 
-    clearWords(world, words);
+    clearWords(words);
     editor.text = result;
     editor.cursor = static_cast<int>(editor.text.size());
 }

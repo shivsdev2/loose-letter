@@ -34,7 +34,7 @@ void FontManager::loadFonts(const std::string& fontsDir)
     for (const auto& path : paths)
     {
         const std::string fontPath = path.string();
-        Font font = LoadFontEx(fontPath.c_str(), 96, NULL, 0);
+        Font font = LoadFontEx(fontPath.c_str(), Constants::FONT_LOAD_SIZE, NULL, 0);
         if (IsFontValid(font))
         {
             SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
@@ -74,41 +74,27 @@ Font FontManager::getCurrentFont() const
     return GetFontDefault();
 }
 
-std::string FontManager::getCurrentFontName() const
-{
-    if (currentFontIndex >= 0 && currentFontIndex < static_cast<int>(fontPaths.size()))
-    {
-        std::string path = fontPaths[currentFontIndex];
-        size_t pos = path.find_last_of("/\\");
-        if (pos != std::string::npos) path = path.substr(pos + 1);
-        size_t dot = path.find_last_of('.');
-        if (dot != std::string::npos) path = path.substr(0, dot);
-        return path;
-    }
-    return "Default";
-}
-
 void handleFontMenu(FontManager& fontManager)
 {
     if (!fontManager.showFontMenu) return;
 
     Vector2 mouse = GetMousePosition();
 
-    float menuWidth = std::min(280.0f, static_cast<float>(GetScreenWidth() - 60));
-    float menuHeight = std::min(360.0f, static_cast<float>(GetScreenHeight() - 150));
+    float menuWidth = std::min(Constants::FONT_MENU_WIDTH, static_cast<float>(GetScreenWidth() - 60));
+    float menuHeight = std::min(Constants::FONT_MENU_HEIGHT, static_cast<float>(GetScreenHeight() - 150));
     float menuX = 30;
     float menuY = 110;
     if (menuY + menuHeight > GetScreenHeight() - 30)
         menuY = GetScreenHeight() - menuHeight - 30;
 
-    fontManager.fontMenuScroll -= GetMouseWheelMove() * 30;
-    float maxScroll = std::max(0.0f, fontManager.fontPaths.size() * 36.0f - menuHeight + 40);
+    fontManager.fontMenuScroll -= GetMouseWheelMove() * Constants::FONT_MENU_SCROLL_SPEED;
+    float maxScroll = std::max(0.0f, fontManager.fontPaths.size() * Constants::FONT_MENU_ITEM_HEIGHT - menuHeight + 40);
     if (fontManager.fontMenuScroll < 0) fontManager.fontMenuScroll = 0;
     if (fontManager.fontMenuScroll > maxScroll) fontManager.fontMenuScroll = maxScroll;
 
     for (int i = 0; i < static_cast<int>(fontManager.fontPaths.size()); i++)
     {
-        float itemY = menuY + 42 + i * 36 - fontManager.fontMenuScroll;
+        float itemY = menuY + 42 + i * Constants::FONT_MENU_ITEM_HEIGHT - fontManager.fontMenuScroll;
         if (itemY >= menuY + 38 && itemY <= menuY + menuHeight - 10)
         {
             bool hover = mouse.x >= menuX && mouse.x <= menuX + menuWidth &&
@@ -136,12 +122,12 @@ void handleFontMenu(FontManager& fontManager)
     }
 }
 
-void drawFontMenu(FontManager& fontManager, Font currentFont, int screenWidth, int screenHeight)
+void drawFontMenu(FontManager& fontManager, const Font& currentFont, int screenWidth, int screenHeight)
 {
     if (!fontManager.showFontMenu) return;
 
-    float menuWidth = std::min(280.0f, static_cast<float>(screenWidth - 60));
-    float menuHeight = std::min(360.0f, static_cast<float>(screenHeight - 150));
+    float menuWidth = std::min(Constants::FONT_MENU_WIDTH, static_cast<float>(screenWidth - 60));
+    float menuHeight = std::min(Constants::FONT_MENU_HEIGHT, static_cast<float>(screenHeight - 150));
     float menuX = 30;
     float menuY = 110;
     if (menuY + menuHeight > screenHeight - 30)
@@ -154,7 +140,7 @@ void drawFontMenu(FontManager& fontManager, Font currentFont, int screenWidth, i
 
     for (int i = 0; i < static_cast<int>(fontManager.fontPaths.size()); i++)
     {
-        float itemY = menuY + 42 + i * 36 - fontManager.fontMenuScroll;
+        float itemY = menuY + 42 + i * Constants::FONT_MENU_ITEM_HEIGHT - fontManager.fontMenuScroll;
         if (itemY < menuY + 38 || itemY > menuY + menuHeight - 40) continue;
 
         bool isCurrent = (i == fontManager.currentFontIndex);
@@ -176,7 +162,7 @@ void drawFontMenu(FontManager& fontManager, Font currentFont, int screenWidth, i
 
         if (isCurrent)
         {
-            DrawTextEx(currentFont, "✓", {menuX + menuWidth - 30, itemY + 7}, 17, 1, Color{150, 200, 150, 255});
+            DrawTextEx(currentFont, "\u2713", {menuX + menuWidth - 30, itemY + 7}, 17, 1, Color{150, 200, 150, 255});
         }
     }
 }

@@ -68,7 +68,7 @@ int main()
         if (newState)
             applyPhysicsToAllText(editor, world, words, font);
         else
-            convertPhysicsToText(editor, world, words, font);
+            convertPhysicsToText(editor, words);
         physicsEnabled = newState;
     };
 
@@ -85,9 +85,9 @@ int main()
         }
 
         const Vector2 mouse = GetMousePosition();
-        const Rectangle menuButton{static_cast<float>(screenWidth - 54), 18, 36, 36};
-        const float actionMenuWidth = 224;
-        const float actionMenuHeight = 136;
+        const Rectangle menuButton{static_cast<float>(screenWidth - 54), 18, Constants::MENU_BUTTON_SIZE, Constants::MENU_BUTTON_SIZE};
+        const float actionMenuWidth = Constants::ACTION_MENU_WIDTH;
+        const float actionMenuHeight = Constants::ACTION_MENU_HEIGHT;
         const float actionMenuX = screenWidth - actionMenuWidth - 20;
         const float actionMenuY = 62;
         const Rectangle actionMenu{actionMenuX, actionMenuY, actionMenuWidth, actionMenuHeight};
@@ -106,7 +106,7 @@ int main()
                 {
                     const Rectangle itemBounds{
                         actionMenu.x + 7,
-                        actionMenu.y + 8 + i * 40,
+                        actionMenu.y + 8 + i * Constants::ACTION_MENU_ITEM_HEIGHT,
                         actionMenu.width - 14,
                         36
                     };
@@ -177,17 +177,17 @@ int main()
 
         int lineCount = static_cast<int>(std::count(editor.text.begin(), editor.text.end(), '\n')) + 1;
         float contentHeight = lineCount * editor.lineHeight();
-        float topPad = PAD + (search.open ? 80.0f : 40.0f);
-        float usableHeight = GetScreenHeight() - 38 - topPad;
+        float topPad = Constants::PAD + (search.open ? Constants::SEARCH_BAR_EXTRA_PADDING * 2.0f : Constants::TOP_PADDING);
+        float usableHeight = GetScreenHeight() - Constants::STATUS_BAR_HEIGHT - topPad;
         float maxScroll = std::max(0.0f, contentHeight - usableHeight);
         if (editor.scroll > maxScroll) editor.scroll = maxScroll;
 
-        if (physicsEnabled) b2World_Step(world, dt, 4);
+        if (physicsEnabled) b2World_Step(world, dt, Constants::PHYSICS_SUB_STEPS);
 
         BeginDrawing();
         ClearBackground(Color{19, 20, 24, 255});
 
-        DrawTextEx(font, "LOOSE LETTERS", {PAD, 20}, 18, 1,
+        DrawTextEx(font, "LOOSE LETTERS", {Constants::PAD, 20}, 18, 1,
                    Color{165, 172, 185, 255});
 
         const Color menuButtonColor = actionMenuOpen
@@ -223,7 +223,7 @@ int main()
             {
                 const Rectangle itemBounds{
                     actionMenu.x + 7,
-                    actionMenu.y + 8 + i * 40,
+                    actionMenu.y + 8 + i * Constants::ACTION_MENU_ITEM_HEIGHT,
                     actionMenu.width - 14,
                     36
                 };
@@ -239,8 +239,8 @@ int main()
 
         drawFontMenu(fontManager, font, screenWidth, screenHeight);
 
-        DrawRectangle(0, screenHeight - 38, screenWidth, 38, Color{25, 27, 32, 255});
-        DrawLine(0, screenHeight - 38, screenWidth, screenHeight - 38,
+        DrawRectangle(0, screenHeight - Constants::STATUS_BAR_HEIGHT, screenWidth, Constants::STATUS_BAR_HEIGHT, Color{25, 27, 32, 255});
+        DrawLine(0, screenHeight - Constants::STATUS_BAR_HEIGHT, screenWidth, screenHeight - Constants::STATUS_BAR_HEIGHT,
                  Color{55, 59, 68, 255});
 
         int totalWords = countWords(editor, words);
@@ -248,17 +248,17 @@ int main()
                                         physicsEnabled ? "ON" : "OFF", totalWords);
         const Vector2 statusSize = MeasureTextEx(font, status, 14, 1);
         const char* hint = "TYPE TO EDIT   F2/F3 text size   Ctrl+F search   Space drops a word";
-        DrawTextEx(font, hint, {PAD, static_cast<float>(screenHeight - 25)}, 14, 1,
+        DrawTextEx(font, hint, {Constants::PAD, static_cast<float>(screenHeight - 25)}, 14, 1,
                    Color{145, 149, 158, 255});
         DrawTextEx(font, status,
-                   {screenWidth - PAD - statusSize.x,
+                   {screenWidth - Constants::PAD - statusSize.x,
                     static_cast<float>(screenHeight - 25)},
                    14, 1, Color{155, 160, 170, 255});
 
         EndDrawing();
     }
 
-    clearWords(world, words);
+    clearWords(words);
 
     if (b2Body_IsValid(ground)) b2DestroyBody(ground);
     if (b2Body_IsValid(leftWall)) b2DestroyBody(leftWall);

@@ -30,32 +30,6 @@ int Editor::lineOf(int pos) const
     return line;
 }
 
-void moveVertical(Editor& editor, bool down)
-{
-    int start = editor.lineStart(editor.cursor);
-    int column = editor.cursor - start;
-
-    if (down)
-    {
-        int end = editor.lineEnd(editor.cursor);
-        if (end < static_cast<int>(editor.text.size()))
-        {
-            int nextStart = end + 1;
-            int nextEnd = editor.lineEnd(nextStart);
-            editor.cursor = std::min(nextStart + column, nextEnd);
-        }
-    }
-    else
-    {
-        if (start > 0)
-        {
-            int previousEnd = start - 1;
-            int previousStart = editor.lineStart(previousEnd);
-            editor.cursor = std::min(previousStart + column, previousEnd);
-        }
-    }
-}
-
 void updateSearch(Search& search, Editor& editor, std::vector<Word>& words)
 {
     search.matches.clear();
@@ -71,7 +45,7 @@ void updateSearch(Search& search, Editor& editor, std::vector<Word>& words)
 
 namespace
 {
-void dropWordAtCursor(Editor& editor, Font font, b2WorldId world, std::vector<Word>& words)
+void dropWordAtCursor(Editor& editor, const Font& font, b2WorldId world, std::vector<Word>& words)
 {
     int end = editor.cursor - 1;
     while (end >= 0 && (editor.text[end] == ' ' || editor.text[end] == '\t'))
@@ -88,8 +62,8 @@ void dropWordAtCursor(Editor& editor, Font font, b2WorldId world, std::vector<Wo
     const std::string word = editor.text.substr(start, end - start + 1);
     const int lineStart = editor.lineStart(start);
     const std::string before = editor.text.substr(lineStart, start - lineStart);
-    const float x = TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
-    const float y = PAD + 40.0f - editor.scroll + editor.lineOf(start) * editor.lineHeight();
+    const float x = Constants::TEXT_LEFT + MeasureTextEx(font, before.c_str(), editor.fontSize, 1.0f).x;
+    const float y = Constants::PAD + Constants::TOP_PADDING - editor.scroll + editor.lineOf(start) * editor.lineHeight();
 
     dropWord(word, x, y, font, editor, world, words);
     editor.text.erase(start, end - start + 1);
@@ -97,17 +71,15 @@ void dropWordAtCursor(Editor& editor, Font font, b2WorldId world, std::vector<Wo
 }
 }
 
-void handleEditor(Editor& editor, Search& search, Font font,
+void handleEditor(Editor& editor, Search& search, const Font& font,
                   b2WorldId world, std::vector<Word>& words, bool physicsEnabled)
 {
-    static float backspaceRepeatTimer = 0.0f;
-    static float deleteRepeatTimer = 0.0f;
     bool ctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 
     if (ctrl)
     {
-        backspaceRepeatTimer = 0.0f;
-        deleteRepeatTimer = 0.0f;
+        editor.backspaceRepeatTimer = 0.0f;
+        editor.deleteRepeatTimer = 0.0f;
         if (IsKeyPressed(KEY_C)) SetClipboardText(editor.text.c_str());
 
         if (IsKeyPressed(KEY_V))
@@ -123,7 +95,7 @@ void handleEditor(Editor& editor, Search& search, Font font,
             }
         }
 
-        if (IsKeyPressed(KEY_DELETE)) clearWords(world, words);
+        if (IsKeyPressed(KEY_DELETE)) clearWords(words);
 
         editor.clampCursor();
         return;
@@ -156,48 +128,69 @@ void handleEditor(Editor& editor, Search& search, Font font,
             editor.text.erase(editor.cursor - 1, 1);
             editor.cursor--;
         }
-        backspaceRepeatTimer = 0.4f;
+        editor.backspaceRepeatTimer = Constants::BACKSPACE_INITIAL_DELAY;
     }
     else if (IsKeyDown(KEY_BACKSPACE))
     {
-        backspaceRepeatTimer -= dt;
-        if (backspaceRepeatTimer <= 0.0f)
+        editor.backspaceRepeatTimer -= dt;
+        if (editor.backspaceRepeatTimer <= 0.0f)
         {
             if (editor.cursor > 0)
             {
                 editor.text.erase(editor.cursor - 1, 1);
                 editor.cursor--;
             }
-            backspaceRepeatTimer = 0.04f;
+            editor.backspaceRepeatTimer = Constants::BACKSPACE_REPEAT_DELAY;
         }
     }
-    else backspaceRepeatTimer = 0.0f;
+    else editor.backspaceRepeatTimer = 0.0f;
 
     if (IsKeyPressed(KEY_DELETE))
     {
         if (editor.cursor < static_cast<int>(editor.text.size()))
             editor.text.erase(editor.cursor, 1);
-        deleteRepeatTimer = 0.4f;
+        editor.deleteRepeatTimer = Constants::DELETE_INITIAL_DELAY;
     }
     else if (IsKeyDown(KEY_DELETE))
     {
-        deleteRepeatTimer -= dt;
-        if (deleteRepeatTimer <= 0.0f)
+        editor.deleteRepeatTimer -= dt;
+        if (editor.deleteRepeatTimer <= 0.0f)
         {
             if (editor.cursor < static_cast<int>(editor.text.size()))
                 editor.text.erase(editor.cursor, 1);
-            deleteRepeatTimer = 0.04f;
+            editor.deleteRepeatTimer = Constants::DELETE_REPEAT_DELAY;
         }
     }
-    else deleteRepeatTimer = 0.0f;
+    else editor.deleteRepeatTimer = 0.0f;
 
     if (IsKeyPressed(KEY_LEFT) && editor.cursor > 0) editor.cursor--;
     if (IsKeyPressed(KEY_RIGHT) && editor.cursor < static_cast<int>(editor.text.size())) editor.cursor++;
-    if (IsKeyPressed(KEY_UP)) moveVertical(editor, false);
-    if (IsKeyPressed(KEY_DOWN)) moveVertical(editor, true);
+    if (IsKeyPressed(KEY_UP))
+    {
+        int start = editor.lineStart(editor.cursor);
+        int column = editor.cursor - start;
+        if (start > 0)
+        {
+            int previousEnd = start - 1;
+            int previousStart = editor.lineStart(previousEnd);
+            editor.cursor = std::min(previousStart + column, previousEnd);
+        }
+    }
+    if (IsKeyPressed(KEY_DOWN))
+    {
+        int start = editor.lineStart(editor.cursor);
+        int column = editor.cursor - start;
+        int end = editor.lineEnd(editor.cursor);
+        if (end < static_cast<int>(editor.text.size()))
+        {
+            int nextStart = end + 1;
+            int nextEnd = editor.lineEnd(nextStart);
+            editor.cursor = std::min(nextStart + column, nextEnd);
+        }
+    }
 
-    if (IsKeyPressed(KEY_F2)) editor.fontSize = std::max(10.0f, editor.fontSize - 2);
-    if (IsKeyPressed(KEY_F3)) editor.fontSize = std::min(60.0f, editor.fontSize + 2);
+    if (IsKeyPressed(KEY_F2)) editor.fontSize = std::max(Constants::FONT_SIZE_MIN, editor.fontSize - Constants::FONT_SIZE_STEP);
+    if (IsKeyPressed(KEY_F3)) editor.fontSize = std::min(Constants::FONT_SIZE_MAX, editor.fontSize + Constants::FONT_SIZE_STEP);
 
     editor.clampCursor();
 }
@@ -241,9 +234,9 @@ void handleSearch(Search& search, Editor& editor, std::vector<Word>& words)
         editor.clampCursor();
 
         int line = editor.lineOf(editor.cursor);
-        float y = PAD + 40.0f - editor.scroll + line * editor.lineHeight();
+        float y = Constants::PAD + Constants::TOP_PADDING - editor.scroll + line * editor.lineHeight();
 
-        if (y < PAD + 40.0f) editor.scroll -= PAD + 40.0f - y;
+        if (y < Constants::PAD + Constants::TOP_PADDING) editor.scroll -= Constants::PAD + Constants::TOP_PADDING - y;
         if (y > GetScreenHeight() - 120.0f) editor.scroll += y - (GetScreenHeight() - 120.0f);
     }
 
@@ -256,4 +249,23 @@ void handleSearch(Search& search, Editor& editor, std::vector<Word>& words)
         search.cursor = 0;
         search.cycle = -1;
     }
+}
+
+std::vector<std::string> splitLines(const std::string& text)
+{
+    std::vector<std::string> lines;
+    std::string current;
+
+    for (char c : text)
+    {
+        if (c == '\n')
+        {
+            lines.push_back(current);
+            current.clear();
+        }
+        else current += c;
+    }
+    lines.push_back(current);
+
+    return lines;
 }
