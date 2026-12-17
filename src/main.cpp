@@ -57,6 +57,7 @@ int main()
             search.query.clear();
             search.matches.clear();
             search.wordMatches.clear();
+            search.lineMatches.clear();
             search.cursor = 0;
             search.cycle = -1;
         }
@@ -70,6 +71,7 @@ int main()
         else
             convertPhysicsToText(editor, words);
         physicsEnabled = newState;
+        if (search.open) updateSearch(search, editor, words);
     };
 
     while (!WindowShouldClose())
@@ -159,7 +161,13 @@ int main()
                     changed = true;
                 }
 
-                if (changed) b2World_SetGravity(world, {gravityX, gravityY});
+                if (changed)
+                {
+                    b2World_SetGravity(world, {gravityX, gravityY});
+                    // Gravity change does not wake sleeping words. Wake them so they fall.
+                    for (auto& word : words)
+                        if (b2Body_IsValid(word.body)) b2Body_SetAwake(word.body, true);
+                }
             }
 
             handleEditor(editor, search, font, world, words, physicsEnabled);
@@ -182,7 +190,8 @@ int main()
         float maxScroll = std::max(0.0f, contentHeight - usableHeight);
         if (editor.scroll > maxScroll) editor.scroll = maxScroll;
 
-        if (physicsEnabled) b2World_Step(world, dt, Constants::PHYSICS_SUB_STEPS);
+        if (physicsEnabled && b2World_GetAwakeBodyCount(world) > 0)
+            b2World_Step(world, dt, Constants::PHYSICS_SUB_STEPS);
 
         BeginDrawing();
         ClearBackground(Color{19, 20, 24, 255});

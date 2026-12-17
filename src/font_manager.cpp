@@ -4,6 +4,18 @@
 #include <algorithm>
 #include <cctype>
 
+namespace
+{
+bool loadFontFile(const std::string& path, Font& out)
+{
+    Font font = LoadFontEx(path.c_str(), Constants::FONT_LOAD_SIZE, NULL, 0);
+    if (!IsFontValid(font)) return false;
+    SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
+    out = font;
+    return true;
+}
+}
+
 void FontManager::loadFonts(const std::string& fontsDir)
 {
     unloadFonts();
@@ -32,45 +44,71 @@ void FontManager::loadFonts(const std::string& fontsDir)
     std::sort(paths.begin(), paths.end());
 
     for (const auto& path : paths)
+        fontPaths.push_back(path.string());
+
+    if (fontPaths.empty())
     {
-        const std::string fontPath = path.string();
-        Font font = LoadFontEx(fontPath.c_str(), Constants::FONT_LOAD_SIZE, NULL, 0);
-        if (IsFontValid(font))
+        currentFont = GetFontDefault();
+        ownsFont = false;
+        currentFontIndex = 0;
+        return;
+    }
+
+    // Load only the first font now. Other fonts load when the user picks them.
+    for (int i = 0; i < static_cast<int>(fontPaths.size()); i++)
+    {
+        if (loadFontFile(fontPaths[i], currentFont))
         {
-            SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
-            fonts.push_back(font);
-            fontPaths.push_back(fontPath);
+            ownsFont = true;
+            currentFontIndex = i;
+            return;
         }
     }
 
-    if (fonts.empty())
+    currentFont = GetFontDefault();
+    ownsFont = false;
+    currentFontIndex = 0;
+}
+
+void FontManager::selectFont(int index)
+{
+    if (index < 0 || index >= static_cast<int>(fontPaths.size())) return;
+    if (index == currentFontIndex && IsFontValid(currentFont)) return;
+
+    // Unload the old font first to keep peak memory low.
+    if (ownsFont)
     {
-        Font font = GetFontDefault();
-        fonts.push_back(font);
-        fontPaths.push_back("Default");
+        UnloadFont(currentFont);
+        ownsFont = false;
     }
 
-    currentFontIndex = 0;
+    if (loadFontFile(fontPaths[index], currentFont))
+    {
+        ownsFont = true;
+    }
+    else
+    {
+        currentFont = GetFontDefault();
+    }
+    currentFontIndex = index;
 }
 
 void FontManager::unloadFonts()
 {
-    for (auto& font : fonts)
+    if (ownsFont)
     {
-        // Don't unload default font
-        if (font.texture.id != GetFontDefault().texture.id)
-        {
-            UnloadFont(font);
-        }
+        UnloadFont(currentFont);
     }
-    fonts.clear();
+    ownsFont = false;
+    currentFont = Font{};
     fontPaths.clear();
+    currentFontIndex = 0;
+    fontMenuScroll = 0;
 }
 
 Font FontManager::getCurrentFont() const
 {
-    if (currentFontIndex >= 0 && currentFontIndex < static_cast<int>(fonts.size()))
-        return fonts[currentFontIndex];
+    if (IsFontValid(currentFont)) return currentFont;
     return GetFontDefault();
 }
 
@@ -102,7 +140,7 @@ void handleFontMenu(FontManager& fontManager)
 
             if (hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
             {
-                fontManager.currentFontIndex = i;
+                fontManager.selectFont(i);
                 fontManager.showFontMenu = false;
                 break;
             }

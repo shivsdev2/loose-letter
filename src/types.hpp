@@ -44,7 +44,7 @@ namespace Constants
     constexpr float LINE_NUMBER_MARGIN = 12.0f;
     constexpr float LINE_NUMBER_FONT_SIZE = 16.0f;
     constexpr float CURSOR_BLINK_RATE = 2.0f;
-    constexpr int PHYSICS_SUB_STEPS = 4;
+    constexpr int PHYSICS_SUB_STEPS = 2;
     constexpr float LINE_BREAK_THRESHOLD_MULTIPLIER = 1.0f;
 }
 
@@ -52,6 +52,11 @@ struct Word
 {
     std::string text;
     b2BodyId body;
+
+    // Cached text width. Rebuilt only when the font or font size changes.
+    mutable float cachedWidth = -1.0f;
+    mutable float cachedFontSize = -1.0f;
+    mutable unsigned int cachedFontId = 0;
 };
 
 struct Editor
@@ -69,6 +74,19 @@ struct Editor
     int lineEnd(int pos) const;
     int lineOf(int pos) const;
     void clampCursor();
+
+    const std::vector<std::string>& lines() const;
+
+    // used by countWords().
+    mutable std::string countCacheText;
+    mutable size_t countCacheWordCount = 0;
+    mutable int countCacheResult = 0;
+    mutable bool countCacheValid = false;
+
+private:
+    mutable std::vector<std::string> lineCache;
+    mutable std::string lineCacheText;
+    mutable bool lineCacheValid = false;
 };
 
 struct Search
@@ -79,17 +97,20 @@ struct Search
     int cycle = -1;
     std::vector<int> matches;
     std::vector<int> wordMatches;
+    std::vector<std::vector<int>> lineMatches;
 };
 
 struct FontManager
 {
     std::vector<std::string> fontPaths;
-    std::vector<Font> fonts;
+    Font currentFont{};
     int currentFontIndex = 0;
+    bool ownsFont = false;
     bool showFontMenu = false;
     float fontMenuScroll = 0;
 
     void loadFonts(const std::string& fontsDir);
+    void selectFont(int index);
     void unloadFonts();
     Font getCurrentFont() const;
 };

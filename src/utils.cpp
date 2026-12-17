@@ -67,6 +67,11 @@ bool containsText(const std::string& text, const std::string& search)
 
 int countWords(const Editor& editor, const std::vector<Word>& words)
 {
+    if (editor.countCacheValid &&
+        editor.countCacheWordCount == words.size() &&
+        editor.countCacheText == editor.text)
+        return editor.countCacheResult;
+
     int count = 0;
     bool insideWord = false;
 
@@ -81,5 +86,10 @@ int countWords(const Editor& editor, const std::vector<Word>& words)
         }
     }
 
-    return count + static_cast<int>(words.size());
+    const int result = count + static_cast<int>(words.size());
+    editor.countCacheText = editor.text;
+    editor.countCacheWordCount = words.size();
+    editor.countCacheResult = result;
+    editor.countCacheValid = true;
+    return result;
 }

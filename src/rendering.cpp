@@ -29,7 +29,7 @@ void drawSearch(const Search& search, const Font& font, int width)
 
 void drawEditor(const Editor& editor, const Search& search, const Font& font, int screenHeight)
 {
-    std::vector<std::string> lines = splitLines(editor.text);
+    const std::vector<std::string>& lines = editor.lines();
 
     float top = Constants::PAD + Constants::TOP_PADDING - editor.scroll;
     if (search.open) top += Constants::SEARCH_BAR_EXTRA_PADDING;
@@ -57,11 +57,12 @@ void drawEditor(const Editor& editor, const Search& search, const Font& font, in
                    Constants::LINE_NUMBER_FONT_SIZE, 1, currentLine ? Color{150, 180, 220, 255}
                                        : Color{90, 94, 104, 255});
 
-        if (!search.query.empty())
+        if (!search.query.empty() && i < static_cast<int>(search.lineMatches.size()))
         {
-            std::vector<int> matches = findText(lines[i], search.query);
-            for (int pos : matches)
+            for (int pos : search.lineMatches[i])
             {
+                if (pos < 0 || pos + static_cast<int>(search.query.size()) > static_cast<int>(lines[i].size())) continue;
+
                 std::string before = lines[i].substr(0, pos);
                 std::string matched = lines[i].substr(pos, search.query.size());
 
@@ -99,7 +100,16 @@ void drawWords(const std::vector<Word>& words, const Search& search, const Edito
         b2Rot rotation = b2Body_GetRotation(words[i].body);
         float angle = atan2(rotation.s, rotation.c) * RAD2DEG;
 
-        float width = MeasureTextEx(font, words[i].text.c_str(), editor.fontSize, 1).x;
+        Word& word = const_cast<Word&>(words[i]);
+        if (word.cachedWidth < 0.0f ||
+            word.cachedFontSize != editor.fontSize ||
+            word.cachedFontId != font.texture.id)
+        {
+            word.cachedWidth = MeasureTextEx(font, word.text.c_str(), editor.fontSize, 1).x;
+            word.cachedFontSize = editor.fontSize;
+            word.cachedFontId = font.texture.id;
+        }
+        const float width = word.cachedWidth;
 
         bool matched = false;
         for (int index : search.wordMatches)

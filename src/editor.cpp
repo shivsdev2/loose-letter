@@ -30,13 +30,30 @@ int Editor::lineOf(int pos) const
     return line;
 }
 
+const std::vector<std::string>& Editor::lines() const
+{
+    if (!lineCacheValid || lineCacheText != text)
+    {
+        lineCache = splitLines(text);
+        lineCacheText = text;
+        lineCacheValid = true;
+    }
+    return lineCache;
+}
+
 void updateSearch(Search& search, Editor& editor, std::vector<Word>& words)
 {
     search.matches.clear();
     search.wordMatches.clear();
+    search.lineMatches.clear();
     if (search.query.empty()) return;
 
     search.matches = findText(editor.text, search.query);
+
+    const std::vector<std::string>& lines = editor.lines();
+    search.lineMatches.reserve(lines.size());
+    for (const auto& line : lines)
+        search.lineMatches.push_back(findText(line, search.query));
 
     for (int i = 0; i < static_cast<int>(words.size()); i++)
         if (containsText(words[i].text, search.query))
@@ -246,6 +263,7 @@ void handleSearch(Search& search, Editor& editor, std::vector<Word>& words)
         search.query.clear();
         search.matches.clear();
         search.wordMatches.clear();
+        search.lineMatches.clear();
         search.cursor = 0;
         search.cycle = -1;
     }
